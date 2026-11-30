@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CATEGORIES, type Category, type ClothingItem } from "@/data/clothing";
+import ItemPhoto from "@/components/ItemPhoto";
 
 // Returns the position of the item to show after an arrow click.
 //   index     = the position shown now (0 = first item)
@@ -90,11 +91,11 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
                   </span>
                 ) : (
                   <>
-                    {/* Tailwind classes are fixed at build time, so a color that comes
-                        from data has to go in an inline style instead */}
-                    <span
-                      className="h-10 w-10 shrink-0 rounded-md border border-zinc-300 dark:border-zinc-600"
-                      style={{ backgroundColor: item.color }}
+                    <ItemPhoto
+                      key={item.id}
+                      item={item}
+                      version={wardrobeVersion}
+                      className="h-24 w-24 shrink-0 rounded-md border border-zinc-300 dark:border-zinc-600"
                     />
                     <span className="flex-1">
                       <span className="block font-medium">{item.name}</span>

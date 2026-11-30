@@ -185,3 +185,8 @@ wall, whole body in frame, camera at about waist height, even lighting.
   installed or tested: `@huggingface/transformers` 4.x (Apache-2.0) +
   `Marqo/marqo-fashionSigLIP` (Apache-2.0); ship precomputed label embeddings so only the
   ~55-94 MB vision model downloads. Fallback: `Xenova/clip-vit-base-patch32` (MIT).
+- [x] Phase 5, step B: clothing photos. `lib/photos.ts` (IndexedDB keyed by item id, shrunk
+  to 900px JPEG), `components/ItemPhoto.tsx`, wardrobe picture tiles, photo picker in the
+  add form, photos in Closet. Delete removes the photo. Tested end to end in headless Chrome.
+  Photos are per browser and per address (localhost photos won't appear on the live site).
+  **Next:** AI reads the photo and fills in Type (and color).

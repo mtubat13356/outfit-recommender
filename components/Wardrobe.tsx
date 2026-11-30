@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { CATEGORIES, type ClothingItem } from "@/data/clothing";
 import AddItemForm from "@/components/AddItemForm";
+import ItemPhoto from "@/components/ItemPhoto";
+import { deletePhoto, savePhoto, shrinkPhoto, UNREADABLE_PHOTO } from "@/lib/photos";
 
 type Props = {
   wardrobeVersion: number; // goes up whenever the wardrobe changes
@@ -42,7 +44,26 @@ export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
       setError(`Couldn't remove ${item.name}.`);
       return;
     }
+    // Delete the photo too, or it would stay in the browser with no item (an orphan)
+    await deletePhoto(item.id).catch(() => {});
     onChange(); // tell the parent: the wardrobe changed
+  }
+
+  async function changePhoto(item: ClothingItem, file: File) {
+    setError(null);
+    let photo: Blob;
+    try {
+      photo = await shrinkPhoto(file);
+    } catch {
+      setError(UNREADABLE_PHOTO);
+      return;
+    }
+    try {
+      await savePhoto(item.id, photo);
+      onChange(); // the closet shows this photo too
+    } catch {
+      setError("Couldn't save the photo in this browser.");
+    }
   }
 
   return (
@@ -53,24 +74,42 @@ export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
       {CATEGORIES.map(({ category, emoji, plural }) => (
         <div key={category} className="mt-4">
           <h3 className="text-sm font-medium text-zinc-500">{emoji} {plural}</h3>
-          <ul className="mt-1 divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {items
               .filter((item) => item.category === category)
               .map((item) => (
-                <li key={item.id} className="flex items-center justify-between py-1.5">
-                  <span>
-                    {item.name}{" "}
-                    <span className="text-xs text-zinc-500">
-                      {item.minTemp}–{item.maxTemp}°F · {item.occasions.join(", ")}
-                    </span>
-                  </span>
+                <li
+                  key={item.id}
+                  className="relative overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
+                >
+                  <ItemPhoto item={item} version={wardrobeVersion} className="aspect-square w-full" />
                   <button
                     onClick={() => removeItem(item)}
                     aria-label={`Remove ${item.name}`}
-                    className="rounded px-2 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                    className="absolute right-1 top-1 rounded-full bg-white/90 px-2 py-0.5 text-sm text-zinc-600 hover:text-red-600"
                   >
                     ✕
                   </button>
+                  <div className="p-2">
+                    <p className="text-sm font-medium">{item.name}</p>
+                    <p className="text-xs text-zinc-500">
+                      {item.minTemp}–{item.maxTemp}°F · {item.occasions.join(", ")}
+                    </p>
+                    <label className="mt-1 inline-block cursor-pointer text-xs underline focus-within:outline">
+                      Add or change photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        aria-label={`Photo of ${item.name}`}
+                        className="sr-only"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          event.target.value = ""; // so the same file can be picked again
+                          if (file !== undefined) changePhoto(item, file);
+                        }}
+                      />
+                    </label>
+                  </div>
                 </li>
               ))}
           </ul>

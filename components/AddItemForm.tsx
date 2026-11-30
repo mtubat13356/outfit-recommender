@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CATEGORIES } from "@/data/clothing";
 import { GARMENTS } from "@/data/garments";
+import { savePhoto, shrinkPhoto, UNREADABLE_PHOTO } from "@/lib/photos";
 
 const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
 
@@ -22,6 +23,9 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
   const [kind, setKind] = useState("Short-sleeve top");
   const [color, setColor] = useState("");
   const [occasions, setOccasions] = useState<string[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  // Changing a key makes React rebuild the file box, which is how we empty it
+  const [fileKey, setFileKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -32,6 +36,17 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
     setSaving(true);
     setError(null);
     try {
+      // Read the photo first: if it's unusable, stop before creating the item
+      let photo: Blob | null = null;
+      if (file !== null) {
+        try {
+          photo = await shrinkPhoto(file);
+        } catch {
+          setError(UNREADABLE_PHOTO);
+          return;
+        }
+      }
+
       const res = await fetch("/api/clothing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -50,10 +65,22 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
         setError(data.error ?? "Couldn't add the item.");
         return;
       }
+      // The server made the id; the photo is stored under it
+      const item: { id: string } = await res.json();
+      if (photo !== null) {
+        try {
+          await savePhoto(item.id, photo);
+        } catch {
+          setError("The item was added, but its photo couldn't be saved in this browser.");
+        }
+      }
+
       // 201 Created: clear the form and tell the parent the wardrobe changed
       setName("");
       setColor("");
       setOccasions([]);
+      setFile(null);
+      setFileKey((k) => k + 1);
       onAdded();
     } catch {
       setError("Couldn't reach the server.");
@@ -67,6 +94,16 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
       <h3 className="font-semibold">Add an item</h3>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
+        <label className="col-span-2 block text-sm">
+          Photo
+          <input
+            key={fileKey}
+            type="file"
+            accept="image/*"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className={inputClass}
+          />
+        </label>
         <label className="col-span-2 block text-sm">
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Green Jacket" className={inputClass} />
