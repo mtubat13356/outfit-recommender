@@ -178,3 +178,10 @@ wall, whole body in frame, camera at about waist height, even lighting.
   after `prisma generate`. `recommendOutfit` ignores the new categories until the user
   writes the layering rule; turn Grey Hoodie into a sweatshirt then, not before (casual
   55-60°F would lose its only top).
+- [x] Phase 5, step A2: no temperature typing. `data/garments.ts` maps a garment type to
+  category + °F range; AddItemForm has one Type dropdown and sends the same POST body.
+  **Next (user wants AI to judge it):** after photo upload (B), an in-browser model reads
+  the photo and preselects Type (and color); the user can correct it. Candidate, NOT yet
+  installed or tested: `@huggingface/transformers` 4.x (Apache-2.0) +
+  `Marqo/marqo-fashionSigLIP` (Apache-2.0); ship precomputed label embeddings so only the
+  ~55-94 MB vision model downloads. Fallback: `Xenova/clip-vit-base-patch32` (MIT).

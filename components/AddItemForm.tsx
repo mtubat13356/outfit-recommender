@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CATEGORIES } from "@/data/clothing";
+import { GARMENTS } from "@/data/garments";
 
 const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
 
@@ -13,28 +14,21 @@ function toggleOccasion(occasions: string[], occasion: string): string[] {
   return [...occasions, occasion]; // add it
 }
 
-// Number("") is 0, not NaN, so an empty box becomes null instead.
-// The server then rejects it with "minTemp and maxTemp must be whole numbers".
-function toNumberOrNull(text: string): number | null {
-  return text.trim() === "" ? null : Number(text);
-}
-
 const inputClass =
   "mt-1 block w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
 
 export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("top");
+  const [kind, setKind] = useState("Short-sleeve top");
   const [color, setColor] = useState("");
   const [occasions, setOccasions] = useState<string[]>([]);
-  // Number boxes are kept as text while typing, then converted on submit
-  const [minTemp, setMinTemp] = useState("");
-  const [maxTemp, setMaxTemp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const garment = GARMENTS.find((g) => g.kind === kind);
+    if (garment === undefined) return;
     setSaving(true);
     setError(null);
     try {
@@ -43,11 +37,11 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
-          category,
+          category: garment.category,
           color,
           occasions,
-          minTemp: toNumberOrNull(minTemp),
-          maxTemp: toNumberOrNull(maxTemp),
+          minTemp: garment.minTemp,
+          maxTemp: garment.maxTemp,
         }),
       });
       if (!res.ok) {
@@ -60,8 +54,6 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
       setName("");
       setColor("");
       setOccasions([]);
-      setMinTemp("");
-      setMaxTemp("");
       onAdded();
     } catch {
       setError("Couldn't reach the server.");
@@ -80,26 +72,22 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Green Jacket" className={inputClass} />
         </label>
         <label className="block text-sm">
-          Category
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
-            {CATEGORIES.map(({ category, label }) => (
-              <option key={category} value={category}>
-                {label}
-              </option>
+          Type
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputClass}>
+            {CATEGORIES.map(({ category, plural }) => (
+              <optgroup key={category} label={plural}>
+                {GARMENTS.filter((g) => g.category === category).map((g) => (
+                  <option key={g.kind} value={g.kind}>
+                    {g.kind}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
         <label className="block text-sm">
           Color
           <input value={color} onChange={(e) => setColor(e.target.value)} placeholder="e.g. green" className={inputClass} />
-        </label>
-        <label className="block text-sm">
-          Min °F
-          <input type="number" step={1} value={minTemp} onChange={(e) => setMinTemp(e.target.value)} className={inputClass} />
-        </label>
-        <label className="block text-sm">
-          Max °F
-          <input type="number" step={1} value={maxTemp} onChange={(e) => setMaxTemp(e.target.value)} className={inputClass} />
         </label>
       </div>
 
