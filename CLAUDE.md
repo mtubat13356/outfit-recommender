@@ -139,7 +139,8 @@ wall, whole body in frame, camera at about waist height, even lighting.
   deleteMany count 0 → 404, else 204). `components/Wardrobe.tsx` lists items with ✕.
   `components/OutfitApp.tsx` (client parent) owns `wardrobeVersion`, passed to both
   Wardrobe and OutfitControls (in its effect deps) so deletes refresh the outfit.
-  Run `npx eslint .` before committing. Reseed restores deleted sample items.
+  Run `npx eslint .` before committing. (Seeding now refuses when the closet
+  has the user's own items.)
 - [x] Phase 3, step 2b: `components/AddItemForm.tsx` (inside Wardrobe, `onAdded={onChange}`).
   User wrote `toggleOccasion` (immutable add/remove). Number boxes kept as text,
   empty → null so the server rejects it. Shows server 400 messages.
@@ -208,3 +209,11 @@ wall, whole body in frame, camera at about waist height, even lighting.
   Headless Chrome: 24/24 types, 28 photos in 30 s. Color is weaker on muted colors
   (navy/mint/brown → grey). Low disk: `npm run build` NOT run with this yet. One photo with
   several garments is not supported. Tested on the same photos the cutoffs were chosen from.
+- [x] Phase 5, step D: `components/MyPhoto.tsx`, `lib/cutout.ts` (MediaPipe pose: mask →
+  transparent PNG, plus 8 joints), `lib/me.ts` (IndexedDB key "me"; browser only).
+  **Keep @mediapipe/tasks-vision at 0.10.x (0.10.35): 1.x sends usage metrics to Google**
+  and needs user consent. Image width must be a multiple of 4 or MediaPipe aborts.
+  Dev overlay "1 Issue" is MediaPipe logging an INFO line through console.error; harmless.
+  Wardrobe has the user's REAL clothes now: never reseed or bulk delete without asking.
+  Backup: ~/outfit-recommender-backups/my-closet.sql (items only; photos are in the browser).
+  **Next:** C clothing cutouts (color-based first), then E try-on. Layering rule still unwritten.

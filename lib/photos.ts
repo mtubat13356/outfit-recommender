@@ -15,7 +15,7 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 // IndexedDB uses callbacks; this wraps one operation in a Promise so we can await it.
-async function run<T>(
+export async function run<T>(
   mode: IDBTransactionMode,
   action: (store: IDBObjectStore) => IDBRequest<T>
 ): Promise<T> {
