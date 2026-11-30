@@ -55,7 +55,7 @@ Add / remove item       ──POST/DELETE──▶ /api/clothing ──▶ Postg
 | `GET`  | `/api/clothing` | List all clothing items |
 | `POST` | `/api/clothing` | Add an item (validated; `400` with a message if invalid, `201` on success) |
 | `DELETE` | `/api/clothing/:id` | Remove an item (`204`, or `404` if not found) |
-| `GET`  | `/api/outfits?occasion=work&temperature=15` | Recommended outfit, or `null` |
+| `GET`  | `/api/outfits?occasion=work&temperature=59` | Recommended outfit, or `null` |
 | `GET`  | `/api/weather?city=London` | Current temperature (`404` unknown city, `502` if the weather service fails) |
 
 Database failures return a JSON `500` with a generic message; details are only

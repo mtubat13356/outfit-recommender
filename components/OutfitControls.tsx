@@ -8,7 +8,7 @@ const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
 
 export default function OutfitControls({ wardrobeVersion }: { wardrobeVersion: number }) {
   const [occasion, setOccasion] = useState("casual");
-  const [temperature, setTemperature] = useState(20);
+  const [temperature, setTemperature] = useState(68);
 
   // Weather lookup: the city box, plus a status line shown under it
   const [city, setCity] = useState("");
@@ -28,9 +28,9 @@ export default function OutfitControls({ wardrobeVersion }: { wardrobeVersion: n
         setWeatherStatus(data.error ?? "Couldn't get the weather.");
         return;
       }
-      // Keep it inside the slider's range (-10..40)
-      setTemperature(Math.min(40, Math.max(-10, data.temperature)));
-      setWeatherStatus(`Now in ${data.city}, ${data.country}: ${data.temperature}°C`);
+      // Keep it inside the slider's range (14..104 °F)
+      setTemperature(Math.min(104, Math.max(14, data.temperature)));
+      setWeatherStatus(`Now in ${data.city}, ${data.country}: ${data.temperature}°F`);
     } catch {
       setWeatherStatus("Couldn't reach the server.");
     } finally {
@@ -112,11 +112,11 @@ export default function OutfitControls({ wardrobeVersion }: { wardrobeVersion: n
       </form>
 
       <label className="mt-6 block">
-        <span className="text-sm font-medium">Temperature: {temperature}°C</span>
+        <span className="text-sm font-medium">Temperature: {temperature}°F</span>
         <input
           type="range"
-          min={-10}
-          max={40}
+          min={14}
+          max={104}
           value={temperature}
           onChange={(event) => setTemperature(Number(event.target.value))}
           className="mt-2 block w-full"
@@ -124,7 +124,7 @@ export default function OutfitControls({ wardrobeVersion }: { wardrobeVersion: n
       </label>
 
       <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
-        You picked: <strong>{occasion}</strong>, <strong>{temperature}°C</strong>
+        You picked: <strong>{occasion}</strong>, <strong>{temperature}°F</strong>
       </p>
 
       <div className="mt-6 border-t border-zinc-200 pt-6 dark:border-zinc-800">

@@ -67,7 +67,7 @@ export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
                   <span>
                     {item.name}{" "}
                     <span className="text-xs text-zinc-500">
-                      {item.minTemp}–{item.maxTemp}°C · {item.occasions.join(", ")}
+                      {item.minTemp}–{item.maxTemp}°F · {item.occasions.join(", ")}
                     </span>
                   </span>
                   <button

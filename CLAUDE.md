@@ -47,13 +47,14 @@ Weather API, add/remove clothing, error handling, tests.
 GitHub, AWS hosting, production database, README with screenshots.
 
 ### Phase 5 – "Paper doll" closet built from the user's real body (after deploy)
-Not started; plan only. Goal: a Clueless-style closet screen where recommended
+In progress (user moved it ahead of deploying). Goal: a Clueless-style closet screen where recommended
 outfits are layered onto a figure made from the user's own full-body photo, not a
 generic drawn figure.
 
 1. **Body photo:** one full-body photo against a plain white wall. Background
-   removed in the browser (e.g. `@imgly/background-removal`), leaving the outline.
-2. **Figure style** (user chooses): (a) real cutout photo, (b) flat one-color
+   removed in the browser with MediaPipe (`@mediapipe/tasks-vision`, chosen over
+   `@imgly/background-removal`: AGPL, Next 15 only), leaving the cutout.
+2. **Figure style**: user chose (a). Options were (a) real cutout photo, (b) flat one-color
    silhouette made from the cutout, or (c) traced SVG outline (e.g. Potrace).
 3. **Body landmarks:** in-browser pose detection (e.g. MediaPipe Pose) finds
    shoulders, hips, ankles; save those points.
@@ -61,6 +62,11 @@ generic drawn figure.
    backgrounds removed the same way.
 5. **Layering:** scale and position each clothing cutout from the landmarks:
    tops shoulders→waist, bottoms hips→ankles, shoes at the feet.
+
+**User's vision (Nov 30, 2026):** upload photos of the whole closet, shown as picture
+sections for tops, jeans/bottoms, sweatshirts, jackets and shoes; upload a photo of
+yourself; the app puts the chosen clothes on you. Sweatshirts and jackets are new
+categories; how they layer, and where clothing photos are stored, is undecided.
 
 Constraints:
 - **Free only:** no paid APIs, no per-image costs. (Open question for later: where
@@ -158,3 +164,9 @@ wall, whole body in frame, camera at about waist height, even lighting.
 - [ ] Phase 4, step 3: deploy to AWS · step 4: screenshots in README
 - Disk space: ~10 GB free (Nov 2026). Free space can vanish to macOS swap when RAM
   is full (hit 11 GB swap); a restart fixes it. Check `sysctl vm.swapusage` if `df` drops.
+- [x] Phase 5, step 1: `components/Closet.tsx` flip screen. User wrote `step()`.
+  Known bug: after a delete, `flip()` uses the unclamped saved position, so the first
+  ◀ click can appear to do nothing. The user was offered the fix as an exercise.
+- [x] Temperatures are Fahrenheit everywhere (DB, seed, weather API, UI; slider 14..104).
+  Migration `temperatures_to_fahrenheit` converted existing rows. Older notes above
+  that mention -10..40 are from the Celsius version.

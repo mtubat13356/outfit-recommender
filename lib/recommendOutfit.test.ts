@@ -48,7 +48,7 @@ describe("recommendOutfit", () => {
 
     const outfit = recommendOutfit(wardrobe, "casual", 25);
 
-    expect(outfit?.top.name).toBe("Tee"); // the coat is too warm for 25°C
+    expect(outfit?.top.name).toBe("Tee"); // the coat is too warm for this temperature
   });
 
   it("returns null when there are no shoes", () => {

@@ -91,11 +91,11 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
           <input value={color} onChange={(e) => setColor(e.target.value)} placeholder="e.g. green" className={inputClass} />
         </label>
         <label className="block text-sm">
-          Min °C
+          Min °F
           <input type="number" step={1} value={minTemp} onChange={(e) => setMinTemp(e.target.value)} className={inputClass} />
         </label>
         <label className="block text-sm">
-          Max °C
+          Max °F
           <input type="number" step={1} value={maxTemp} onChange={(e) => setMaxTemp(e.target.value)} className={inputClass} />
         </label>
       </div>

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 
-// GET /api/weather?city=London → { city, country, temperature } (whole °C)
+// GET /api/weather?city=London → { city, country, temperature } (whole °F)
 // Uses Open-Meteo (free, no API key): first find the city's coordinates,
 // then ask for the current temperature there.
 export async function GET(request: NextRequest) {
@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
       latitude: String(place.latitude),
       longitude: String(place.longitude),
       current: "temperature_2m",
+      temperature_unit: "fahrenheit", // Open-Meteo defaults to Celsius
     });
     const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?${weatherParams}`, {
       signal: AbortSignal.timeout(5000),

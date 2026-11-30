@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { recommendOutfit } from "@/lib/recommendOutfit";
 import { serverError } from "@/lib/serverError";
 
-// GET /api/outfits?occasion=casual&temperature=20 → the best outfit, or null
+// GET /api/outfits?occasion=casual&temperature=68 → the best outfit, or null
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const occasion = searchParams.get("occasion"); // string, or null if missing

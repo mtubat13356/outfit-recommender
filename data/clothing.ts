@@ -4,8 +4,8 @@ export type ClothingItem = {
   category: "top" | "bottom" | "shoes";
   color: string;
   occasions: string[];
-  minTemp: number;
-  maxTemp: number;
+  minTemp: number; // °F
+  maxTemp: number; // °F
 };
 
 export const clothing: ClothingItem[] = [
@@ -16,8 +16,8 @@ export const clothing: ClothingItem[] = [
     category: "top",
     color: "grey",
     occasions: ["casual", "school"],
-    minTemp: 5,
-    maxTemp: 18,
+    minTemp: 41,
+    maxTemp: 64,
   },
   {
     id: "white-tee",
@@ -25,8 +25,8 @@ export const clothing: ClothingItem[] = [
     category: "top",
     color: "white",
     occasions: ["casual", "school", "sport"],
-    minTemp: 18,
-    maxTemp: 35,
+    minTemp: 64,
+    maxTemp: 95,
   },
   {
     id: "light-blue-shirt",
@@ -34,8 +34,8 @@ export const clothing: ClothingItem[] = [
     category: "top",
     color: "blue",
     occasions: ["work", "formal"],
-    minTemp: 12,
-    maxTemp: 28,
+    minTemp: 54,
+    maxTemp: 82,
   },
   {
     id: "black-sweater",
@@ -43,8 +43,8 @@ export const clothing: ClothingItem[] = [
     category: "top",
     color: "black",
     occasions: ["casual", "work", "formal"],
-    minTemp: -5,
-    maxTemp: 12,
+    minTemp: 23,
+    maxTemp: 54,
   },
   {
     id: "red-polo",
@@ -52,8 +52,8 @@ export const clothing: ClothingItem[] = [
     category: "top",
     color: "red",
     occasions: ["casual", "work"],
-    minTemp: 16,
-    maxTemp: 30,
+    minTemp: 61,
+    maxTemp: 86,
   },
 
   // ----- Bottoms -----
@@ -63,8 +63,8 @@ export const clothing: ClothingItem[] = [
     category: "bottom",
     color: "blue",
     occasions: ["casual", "school"],
-    minTemp: -5,
-    maxTemp: 24,
+    minTemp: 23,
+    maxTemp: 75,
   },
   {
     id: "black-trousers",
@@ -72,8 +72,8 @@ export const clothing: ClothingItem[] = [
     category: "bottom",
     color: "black",
     occasions: ["work", "formal"],
-    minTemp: 0,
-    maxTemp: 26,
+    minTemp: 32,
+    maxTemp: 79,
   },
   {
     id: "khaki-chinos",
@@ -81,8 +81,8 @@ export const clothing: ClothingItem[] = [
     category: "bottom",
     color: "beige",
     occasions: ["casual", "work", "school"],
-    minTemp: 8,
-    maxTemp: 28,
+    minTemp: 46,
+    maxTemp: 82,
   },
   {
     id: "grey-shorts",
@@ -90,8 +90,8 @@ export const clothing: ClothingItem[] = [
     category: "bottom",
     color: "grey",
     occasions: ["sport", "casual"],
-    minTemp: 20,
-    maxTemp: 38,
+    minTemp: 68,
+    maxTemp: 100,
   },
   {
     id: "denim-shorts",
@@ -99,8 +99,8 @@ export const clothing: ClothingItem[] = [
     category: "bottom",
     color: "blue",
     occasions: ["casual"],
-    minTemp: 22,
-    maxTemp: 38,
+    minTemp: 72,
+    maxTemp: 100,
   },
 
   // ----- Shoes -----
@@ -110,8 +110,8 @@ export const clothing: ClothingItem[] = [
     category: "shoes",
     color: "white",
     occasions: ["casual", "school"],
-    minTemp: 5,
-    maxTemp: 35,
+    minTemp: 41,
+    maxTemp: 95,
   },
   {
     id: "black-dress-shoes",
@@ -119,8 +119,8 @@ export const clothing: ClothingItem[] = [
     category: "shoes",
     color: "black",
     occasions: ["work", "formal"],
-    minTemp: -5,
-    maxTemp: 30,
+    minTemp: 23,
+    maxTemp: 86,
   },
   {
     id: "running-shoes",
@@ -128,8 +128,8 @@ export const clothing: ClothingItem[] = [
     category: "shoes",
     color: "grey",
     occasions: ["sport", "casual"],
-    minTemp: 0,
-    maxTemp: 38,
+    minTemp: 32,
+    maxTemp: 100,
   },
   {
     id: "brown-boots",
@@ -137,8 +137,8 @@ export const clothing: ClothingItem[] = [
     category: "shoes",
     color: "brown",
     occasions: ["casual", "work"],
-    minTemp: -10,
-    maxTemp: 15,
+    minTemp: 14,
+    maxTemp: 59,
   },
   {
     id: "sandals",
@@ -146,7 +146,7 @@ export const clothing: ClothingItem[] = [
     category: "shoes",
     color: "brown",
     occasions: ["casual"],
-    minTemp: 24,
-    maxTemp: 40,
+    minTemp: 75,
+    maxTemp: 104,
   },
 ];
