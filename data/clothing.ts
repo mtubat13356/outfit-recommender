@@ -1,7 +1,25 @@
+// The one list of categories. Everything else (form, wardrobe, closet, API)
+// reads it, so adding a category here updates them all. The database enum in
+// prisma/schema.prisma has to match it.
+export const CATEGORIES = [
+  { category: "top", emoji: "👕", label: "Top", plural: "Tops" },
+  { category: "sweatshirt", emoji: "🧶", label: "Sweatshirt", plural: "Sweatshirts" },
+  { category: "jacket", emoji: "🧥", label: "Jacket", plural: "Jackets" },
+  { category: "bottom", emoji: "👖", label: "Bottom", plural: "Jeans & bottoms" },
+  { category: "shoes", emoji: "👟", label: "Shoes", plural: "Shoes" },
+] as const;
+
+export type Category = (typeof CATEGORIES)[number]["category"];
+
+// A type guard: when this returns true, TypeScript knows value is a Category.
+export function isCategory(value: unknown): value is Category {
+  return CATEGORIES.some(({ category }) => category === value);
+}
+
 export type ClothingItem = {
   id: string;
   name: string;
-  category: "top" | "bottom" | "shoes";
+  category: Category;
   color: string;
   occasions: string[];
   minTemp: number; // °F

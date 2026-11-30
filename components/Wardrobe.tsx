@@ -1,19 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ClothingItem } from "@/data/clothing";
+import { CATEGORIES, type ClothingItem } from "@/data/clothing";
 import AddItemForm from "@/components/AddItemForm";
 
 type Props = {
   wardrobeVersion: number; // goes up whenever the wardrobe changes
   onChange: () => void; // call this after we change the wardrobe
 };
-
-const SECTIONS = [
-  { category: "top", title: "👕 Tops" },
-  { category: "bottom", title: "👖 Bottoms" },
-  { category: "shoes", title: "👟 Shoes" },
-] as const;
 
 export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
   const [items, setItems] = useState<ClothingItem[]>([]);
@@ -56,9 +50,9 @@ export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
       <h2 className="text-lg font-semibold">My wardrobe ({items.length})</h2>
       {error !== null && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
-      {SECTIONS.map(({ category, title }) => (
+      {CATEGORIES.map(({ category, emoji, plural }) => (
         <div key={category} className="mt-4">
-          <h3 className="text-sm font-medium text-zinc-500">{title}</h3>
+          <h3 className="text-sm font-medium text-zinc-500">{emoji} {plural}</h3>
           <ul className="mt-1 divide-y divide-zinc-100 dark:divide-zinc-800">
             {items
               .filter((item) => item.category === category)

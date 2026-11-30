@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CATEGORIES } from "@/data/clothing";
 
 const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
 
@@ -81,9 +82,11 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
         <label className="block text-sm">
           Category
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
-            <option value="top">top</option>
-            <option value="bottom">bottom</option>
-            <option value="shoes">shoes</option>
+            {CATEGORIES.map(({ category, label }) => (
+              <option key={category} value={category}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
         <label className="block text-sm">

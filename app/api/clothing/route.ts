@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { serverError } from "@/lib/serverError";
-import type { ClothingItem } from "@/data/clothing";
+import { CATEGORIES, isCategory, type ClothingItem } from "@/data/clothing";
 
 // GET /api/clothing → every clothing item in the database, as JSON
 export async function GET() {
@@ -35,8 +35,8 @@ function validateClothingInput(body: unknown): ValidationResult {
 
   if (typeof name !== "string" || name.trim() === "") return fail("name is required");
 
-  if (category !== "top" && category !== "bottom" && category !== "shoes") {
-    return fail("category must be top, bottom, or shoes");
+  if (!isCategory(category)) {
+    return fail(`category must be one of: ${CATEGORIES.map((c) => c.category).join(", ")}`);
   }
 
   if (typeof color !== "string" || color.trim() === "") return fail("color is required");

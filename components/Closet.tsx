@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ClothingItem } from "@/data/clothing";
-
-const ROWS = [
-  { category: "top", emoji: "👕", label: "Top" },
-  { category: "bottom", emoji: "👖", label: "Bottom" },
-  { category: "shoes", emoji: "👟", label: "Shoes" },
-] as const;
-
-type Category = (typeof ROWS)[number]["category"]; // "top" | "bottom" | "shoes"
+import { CATEGORIES, type Category, type ClothingItem } from "@/data/clothing";
 
 // Returns the position of the item to show after an arrow click.
 //   index     = the position shown now (0 = first item)
@@ -32,6 +24,8 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
   // Which item each row is showing, as a position in that row's list
   const [positions, setPositions] = useState<Record<Category, number>>({
     top: 0,
+    sweatshirt: 0,
+    jacket: 0,
     bottom: 0,
     shoes: 0,
   });
@@ -72,7 +66,7 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
       {error !== null && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
       <div className="mt-4 space-y-3">
-        {ROWS.map(({ category, emoji, label }) => {
+        {CATEGORIES.map(({ category, emoji, label }) => {
           const row = items.filter((item) => item.category === category);
           // If an item was deleted, the saved position might be past the end now
           const index = Math.min(positions[category], row.length - 1);

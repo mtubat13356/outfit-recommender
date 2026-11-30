@@ -65,8 +65,11 @@ generic drawn figure.
 
 **User's vision (Nov 30, 2026):** upload photos of the whole closet, shown as picture
 sections for tops, jeans/bottoms, sweatshirts, jackets and shoes; upload a photo of
-yourself; the app puts the chosen clothes on you. Sweatshirts and jackets are new
-categories; how they layer, and where clothing photos are stored, is undecided.
+yourself; the app puts the chosen clothes on you. Decided:
+sweatshirts and jackets are optional layers over top + bottom + shoes (the user writes
+the layering rule); clothing photos are stored in the browser (IndexedDB) and shown as
+tiles inside "My wardrobe". Steps: A categories, B clothing photos, C clothing cutouts
+(test color-based removal first), D body photo cutout, E try-on, F Dress me.
 
 Constraints:
 - **Free only:** no paid APIs, no per-image costs. (Open question for later: where
@@ -170,3 +173,8 @@ wall, whole body in frame, camera at about waist height, even lighting.
 - [x] Temperatures are Fahrenheit everywhere (DB, seed, weather API, UI; slider 14..104).
   Migration `temperatures_to_fahrenheit` converted existing rows. Older notes above
   that mention -10..40 are from the Celsius version.
+- [x] Phase 5, step A: `CATEGORIES` in data/clothing.ts is the one shared list (form,
+  wardrobe, closet, API validation); DB enum has sweatshirt + jacket. Restart `npm run dev`
+  after `prisma generate`. `recommendOutfit` ignores the new categories until the user
+  writes the layering rule; turn Grey Hoodie into a sweatshirt then, not before (casual
+  55-60°F would lose its only top).
