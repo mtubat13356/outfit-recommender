@@ -198,3 +198,13 @@ wall, whole body in frame, camera at about waist height, even lighting.
   scaled to -1..1. Non-clothes get some label anyway: two math pages scored <= 0.005, a
   blank 0.046, the lowest correct shirt 0.023, so a cutoff can't catch everything; always
   let the user correct it. **Next:** wire it into AddItemForm (Type + color suggestion).
+- [x] Phase 5, whole-closet upload (user: no manual entry). `components/BulkUpload.tsx` in
+  Wardrobe: many photos at once, one item each → `lib/classify.ts` (FashionSigLIP vision
+  model in the browser via onnxruntime-web 1.31.1, pinned HF revision, Cache API) sets
+  type; `lib/colorName.ts` sets color from the middle of the photo; `data/garments.ts`
+  sets section, °F range and occasions; name = color + type. One "Add all" click.
+  Phrase vectors are in data/garmentEmbeddings.json: a new/renamed garment kind needs a
+  new vector. `predev`/`prebuild` copy the runtime to public/ort (gitignored).
+  Headless Chrome: 24/24 types, 28 photos in 30 s. Color is weaker on muted colors
+  (navy/mint/brown → grey). Low disk: `npm run build` NOT run with this yet. One photo with
+  several garments is not supported. Tested on the same photos the cutoffs were chosen from.
