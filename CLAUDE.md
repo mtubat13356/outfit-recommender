@@ -190,3 +190,11 @@ wall, whole body in frame, camera at about waist height, even lighting.
   add form, photos in Closet. Delete removes the photo. Tested end to end in headless Chrome.
   Photos are per browser and per address (localhost photos won't appear on the live site).
   **Next:** AI reads the photo and fills in Type (and color).
+- [x] Phase 5, AI feasibility test (outside the app, nothing installed in the project):
+  quantized FashionSigLIP (vision 94 MB) got 24/24 types right (6 user/home photos, 11 short
+  sleeve, 7 long sleeve), ~56 ms/photo in Node on the Mac. Small, easy set: not tested on
+  coats, skirts, shorts, boots, sandals, sweaters, or in a browser. Prompts: "a photo of
+  a short sleeve t-shirt" etc., lowercased, padded to 64 tokens; image squashed to 224x224,
+  scaled to -1..1. Non-clothes get some label anyway: two math pages scored <= 0.005, a
+  blank 0.046, the lowest correct shirt 0.023, so a cutoff can't catch everything; always
+  let the user correct it. **Next:** wire it into AddItemForm (Type + color suggestion).
