@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Closet from "@/components/Closet";
 import OutfitControls from "@/components/OutfitControls";
 import Wardrobe from "@/components/Wardrobe";
 
@@ -12,6 +13,7 @@ export default function OutfitApp() {
 
   return (
     <>
+      <Closet wardrobeVersion={wardrobeVersion} />
       <OutfitControls wardrobeVersion={wardrobeVersion} />
       <Wardrobe wardrobeVersion={wardrobeVersion} onChange={bump} />
     </>
