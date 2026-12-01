@@ -27,6 +27,62 @@ function scoreOutfit(top: ClothingItem, bottom: ClothingItem, shoe: ClothingItem
   return score;
 }
 
+// Is this temperature inside the item's range? (Both edges count.)
+function fits(item: ClothingItem, temperature: number): boolean {
+  return temperature >= item.minTemp && temperature <= item.maxTemp;
+}
+
+export type Layers = { sweatshirt: ClothingItem | null; jacket: ClothingItem | null };
+
+// Every way to layer at this temperature. Only the OUTERMOST layer has to fit
+// the temperature. The rule is the user's; they wrote the 60°F and 30°F conditions.
+// Pass in only sweatshirts and jackets that suit the occasion.
+export function layerChoices(
+  temperature: number,
+  sweatshirts: ClothingItem[],
+  jackets: ClothingItem[]
+): Layers[] {
+  const choices: Layers[] = [];
+
+  if (temperature >= 70) {
+    // No layer: handled by the fallback below
+  } else if (temperature >= 55) {
+    // A sweatshirt or a jacket
+    for (const sweatshirt of sweatshirts) {
+      if (fits(sweatshirt, temperature)) {
+        choices.push({ sweatshirt: sweatshirt, jacket: null });
+      }
+    }
+    for (const jacket of jackets) {
+      if (fits(jacket, temperature)) {
+        choices.push({ sweatshirt: null, jacket: jacket });
+      }
+    }
+  } else if (temperature >= 40) {
+    // A jacket
+    for (const jacket of jackets) {
+      if (fits(jacket, temperature)) {
+        choices.push({ sweatshirt: null, jacket: jacket });
+      }
+    }
+  } else {
+    // Both: the jacket is outermost, so only it has to fit
+    for (const sweatshirt of sweatshirts) {
+      for (const jacket of jackets) {
+        if (fits(jacket, temperature)) {
+          choices.push({ sweatshirt: sweatshirt, jacket: jacket });
+        }
+      }
+    }
+  }
+
+  // Warm enough for no layer, or nothing fits: go without
+  if (choices.length === 0) {
+    choices.push({ sweatshirt: null, jacket: null });
+  }
+  return choices;
+}
+
 export function recommendOutfit(
   clothing: ClothingItem[],
   occasion: string,

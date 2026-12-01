@@ -231,3 +231,8 @@ wall, whole body in frame, camera at about waist height, even lighting.
   Draw order shoes, bottom, top, sweatshirt, jacket, then the head again so hoods go behind it.
   OutfitApp's meVersion tells the closet when the photo changes. Fit tuned on ONE public photo.
   **Next:** step F "Dress me", after the user writes the layering rule in recommendOutfit.ts.
+- [x] Layering part 1: `layerChoices` + `fits` in recommendOutfit.ts, from the user's rule
+  (70+ none; 55-69 sweatshirt or jacket; 40-54 jacket; <40 both; only the outermost has to
+  fit the temperature). No layer fits → no layer. Assumed unless the user objects: layer
+  color differs from bottom → +1; bottoms and shoes still have to fit. **Next (user writes):**
+  use it in recommendOutfit's main loop; then Dress me.
