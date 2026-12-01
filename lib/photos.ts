@@ -37,12 +37,32 @@ export function getPhoto(id: string): Promise<Blob | undefined> {
   return run<Blob | undefined>("readonly", (store) => store.get(id));
 }
 
+// A cutout is made from the photo and remembered under its own key.
+// Changing or deleting the photo must also forget the old cutout.
+export type Cutout = { image: Blob } | { image: null; reason: string };
+
+const cutoutKey = (id: string) => `cutout:${id}`;
+
 export async function savePhoto(id: string, photo: Blob): Promise<void> {
-  await run("readwrite", (store) => store.put(photo, id));
+  await run("readwrite", (store) => {
+    store.delete(cutoutKey(id));
+    return store.put(photo, id);
+  });
 }
 
 export async function deletePhoto(id: string): Promise<void> {
-  await run("readwrite", (store) => store.delete(id));
+  await run("readwrite", (store) => {
+    store.delete(cutoutKey(id));
+    return store.delete(id);
+  });
+}
+
+export function getCutout(id: string): Promise<Cutout | undefined> {
+  return run<Cutout | undefined>("readonly", (store) => store.get(cutoutKey(id)));
+}
+
+export async function saveCutout(id: string, cutout: Cutout): Promise<void> {
+  await run("readwrite", (store) => store.put(cutout, cutoutKey(id)));
 }
 
 // Phone photos are several MB. Redraw smaller on a canvas and save as JPEG.

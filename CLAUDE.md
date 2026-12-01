@@ -217,3 +217,11 @@ wall, whole body in frame, camera at about waist height, even lighting.
   Wardrobe has the user's REAL clothes now: never reseed or bulk delete without asking.
   Backup: ~/outfit-recommender-backups/my-closet.sql (items only; photos are in the browser).
   **Next:** C clothing cutouts (color-based first), then E try-on. Layering rule still unwritten.
+- [x] Phase 5, step C: clothing cutouts. `lib/removeBackground.ts` (Lab color flood fill from
+  the edges + applyMask), `lib/clothingCutout.ts` (MediaPipe selfie_multiclass: skin >= 2% →
+  use its clothes mask, else color), cached in IndexedDB under `cutout:<id>`, trimmed to the
+  clothing. savePhoto/deletePhoto clear it. ItemPhoto shows it, or the photo + reason.
+  The segmenter alone fails on flat-lay jeans/shoes; color alone fails on worn clothes.
+  Known limits: shadows leave a pale rim; a worn top can bring a strip of the pants along;
+  a math page still "cuts out". **Next:** step E, place cutouts on the MyPhoto figure.
+  Closet seems to contain duplicates from a second upload; don't delete without asking.
