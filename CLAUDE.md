@@ -236,8 +236,10 @@ wall, whole body in frame, camera at about waist height, even lighting.
   fit the temperature). No layer fits → no layer. Assumed unless the user objects: layer
   color differs from bottom → +1; bottoms and shoes still have to fit. **Next (user writes):**
   use it in recommendOutfit's main loop; then Dress me.
-- [~] Phase 5, step F: main loop uses layerChoices (user was shown the six blanks), layer
+- [x] Phase 5, step F: main loop uses layerChoices (user was shown the six blanks), layer
   color score, layers in OutfitCard, "Dress me" (OutfitApp owns `picks` by item id). 24 tests,
-  eslint and tsc pass and the API was checked on the real closet, BUT the button has NOT been
-  tested in a browser: the disk hit 246 MB. Free space first, then test.
+  eslint and tsc pass and the API was checked on the real closet.
+  Headless Chrome: Dress me at 45/60/75/67°F, card, rows, figure, arrows, 30°F all pass.
+  Test kit: ~/outfit-recommender-backups/test-kit. Check `df` and swap before browser tests
+  (disk fell to 246 MB on Nov 30). `npm run build` still NOT run.
   Never tell the user to clear Chrome "site data": their photos live there.
