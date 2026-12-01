@@ -4,6 +4,8 @@ export type Outfit = {
   top: ClothingItem;
   bottom: ClothingItem;
   shoe: ClothingItem;
+  sweatshirt: ClothingItem | null;
+  jacket: ClothingItem | null;
 };
 
 function scoreOutfit(top: ClothingItem, bottom: ClothingItem, shoe: ClothingItem): number {
@@ -83,22 +85,30 @@ export function layerChoices(
   return choices;
 }
 
+// Layer rule: the layer you can see is a different color from the bottom → +1
+function scoreLayers({ sweatshirt, jacket }: Layers, bottom: ClothingItem): number {
+  const outermost = jacket ?? sweatshirt; // ?? means "or, if that's null, ..."
+  return outermost !== null && outermost.color !== bottom.color ? 1 : 0;
+}
+
 export function recommendOutfit(
   clothing: ClothingItem[],
   occasion: string,
   temperature: number
 ) {
-  // Part A: keep only items that fit the occasion AND the temperature
-  const suitable = clothing.filter((item) =>
-    item.occasions.includes(occasion) &&
-    temperature >= item.minTemp &&
-    temperature <= item.maxTemp
-  );
+  // Part A: occasion only. Temperature is checked later, because whether a
+  // top has to fit it depends on what's worn over the top.
+  const suitable = clothing.filter((item) => item.occasions.includes(occasion));
 
-  // Part B: split into the three categories
-  const tops    = suitable.filter((item) => item.category === "top");
-  const bottoms = suitable.filter((item) => item.category === "bottom");
-  const shoes   = suitable.filter((item) => item.category === "shoes");
+  // Part B: split into the categories. Nothing covers bottoms and shoes.
+  const tops = suitable.filter((item) => item.category === "top");
+  const bottoms = suitable.filter((item) => item.category === "bottom" && fits(item, temperature));
+  const shoes = suitable.filter((item) => item.category === "shoes" && fits(item, temperature));
+  const sweatshirts = suitable.filter((item) => item.category === "sweatshirt");
+  const jackets = suitable.filter((item) => item.category === "jacket");
+
+  // Part C: every way to layer
+  const layers = layerChoices(temperature, sweatshirts, jackets);
 
   // Part D: try every combination, keep the highest score
   let best: Outfit | null = null;
@@ -107,10 +117,17 @@ export function recommendOutfit(
   for (const top of tops) {
     for (const bottom of bottoms) {
       for (const shoe of shoes) {
-        const score = scoreOutfit(top, bottom, shoe);
-        if (score > bestScore) {
-          bestScore = score;
-          best = { top, bottom, shoe };
+        for (const { sweatshirt, jacket } of layers) {
+          // With nothing over it, the top has to fit the temperature itself
+          const noLayer = sweatshirt === null && jacket === null;
+          if (noLayer && !fits(top, temperature)) continue;
+
+          const score =
+            scoreOutfit(top, bottom, shoe) + scoreLayers({ sweatshirt, jacket }, bottom);
+          if (score > bestScore) {
+            bestScore = score;
+            best = { top, bottom, shoe, sweatshirt, jacket };
+          }
         }
       }
     }

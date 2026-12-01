@@ -6,7 +6,13 @@ import OutfitCard from "@/components/OutfitCard";
 
 const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
 
-export default function OutfitControls({ wardrobeVersion }: { wardrobeVersion: number }) {
+export default function OutfitControls({
+  wardrobeVersion,
+  onDress,
+}: {
+  wardrobeVersion: number;
+  onDress: (outfit: Outfit) => void;
+}) {
   const [occasion, setOccasion] = useState("casual");
   const [temperature, setTemperature] = useState(68);
 
@@ -137,6 +143,13 @@ export default function OutfitControls({ wardrobeVersion }: { wardrobeVersion: n
         ) : (
           <div className={loading ? "opacity-50" : ""}>
             <OutfitCard outfit={outfit} />
+            <button
+              onClick={() => onDress(outfit)}
+              disabled={loading}
+              className="mt-4 w-full rounded-md bg-pink-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+            >
+              Dress me
+            </button>
           </div>
         )}
       </div>

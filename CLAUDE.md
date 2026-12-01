@@ -236,3 +236,8 @@ wall, whole body in frame, camera at about waist height, even lighting.
   fit the temperature). No layer fits → no layer. Assumed unless the user objects: layer
   color differs from bottom → +1; bottoms and shoes still have to fit. **Next (user writes):**
   use it in recommendOutfit's main loop; then Dress me.
+- [~] Phase 5, step F: main loop uses layerChoices (user was shown the six blanks), layer
+  color score, layers in OutfitCard, "Dress me" (OutfitApp owns `picks` by item id). 24 tests,
+  eslint and tsc pass and the API was checked on the real closet, BUT the button has NOT been
+  tested in a browser: the disk hit 246 MB. Free space first, then test.
+  Never tell the user to clear Chrome "site data": their photos live there.

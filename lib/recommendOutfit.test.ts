@@ -120,3 +120,45 @@ describe("layerChoices (the user's layering rule)", () => {
     expect(layerChoices(30, [], [coat])).toEqual(none);
   });
 });
+
+describe("recommendOutfit with layers", () => {
+  const tank = item({ name: "Tank", minTemp: 72, maxTemp: 104 });
+  const jeans = item({ name: "Jeans", category: "bottom", color: "blue", minTemp: 20, maxTemp: 90 });
+  const shoes = item({ name: "Shoes", category: "shoes", minTemp: 20, maxTemp: 100 });
+  const jacket = item({ name: "Jacket", category: "jacket", color: "black", minTemp: 40, maxTemp: 64 });
+  const base = [tank, jeans, shoes, jacket];
+
+  it("wears the tank alone at 80°F", () => {
+    const outfit = recommendOutfit(base, "casual", 80);
+    expect(outfit?.top).toBe(tank);
+    expect(outfit?.jacket).toBeNull();
+  });
+
+  it("wears the tank under a jacket at 45°F", () => {
+    const outfit = recommendOutfit(base, "casual", 45);
+    expect(outfit?.top).toBe(tank);
+    expect(outfit?.jacket).toBe(jacket);
+  });
+
+  it("won't wear the tank uncovered at 67°F, but will under a jacket good to 70°F", () => {
+    expect(recommendOutfit(base, "casual", 67)).toBeNull();
+    const spring = item({ name: "Spring jacket", category: "jacket", minTemp: 50, maxTemp: 70 });
+    expect(recommendOutfit([...base, spring], "casual", 67)?.jacket).toBe(spring);
+  });
+
+  it("prefers a layer in a different color from the bottom", () => {
+    const blue = item({ name: "Blue hoodie", category: "sweatshirt", color: "blue", minTemp: 35, maxTemp: 64 });
+    const grey = item({ name: "Grey hoodie", category: "sweatshirt", color: "grey", minTemp: 35, maxTemp: 64 });
+    expect(recommendOutfit([tank, jeans, shoes, blue, grey], "casual", 60)?.sweatshirt).toBe(grey);
+  });
+
+  it("ignores layers that don't suit the occasion", () => {
+    const sporty = base.map((i) => (i === jacket ? i : { ...i, occasions: ["sport"] }));
+    expect(recommendOutfit(sporty, "sport", 45)).toBeNull();
+  });
+
+  it("still requires bottoms to fit the temperature", () => {
+    const shorts = item({ name: "Shorts", category: "bottom", minTemp: 68, maxTemp: 104 });
+    expect(recommendOutfit([tank, shorts, shoes, jacket], "casual", 45)).toBeNull();
+  });
+});

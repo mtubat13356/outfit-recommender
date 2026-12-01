@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CATEGORIES, type Category, type ClothingItem } from "@/data/clothing";
+import type { Picks } from "@/components/OutfitApp";
 import TryOn from "@/components/TryOn";
 import ItemPhoto from "@/components/ItemPhoto";
 
@@ -22,20 +23,16 @@ function step(index: number, direction: number, length: number): number {
 // You can go without these, so their rows start at position 0 = "none"
 const OPTIONAL: Category[] = ["sweatshirt", "jacket"];
 
-type Props = { wardrobeVersion: number; meVersion: number };
+type Props = {
+  wardrobeVersion: number;
+  meVersion: number;
+  picks: Picks;
+  onPick: (category: Category, id: string | null) => void;
+};
 
-export default function Closet({ wardrobeVersion, meVersion }: Props) {
+export default function Closet({ wardrobeVersion, meVersion, picks, onPick }: Props) {
   const [items, setItems] = useState<ClothingItem[]>([]);
   const [error, setError] = useState<string | null>(null);
-
-  // Which item each row is showing, as a position in that row's list
-  const [positions, setPositions] = useState<Record<Category, number>>({
-    top: 0,
-    sweatshirt: 0,
-    jacket: 0,
-    bottom: 0,
-    shoes: 0,
-  });
 
   // Same loading pattern as Wardrobe: fetch on first render and after changes
   useEffect(() => {
@@ -64,23 +61,20 @@ export default function Closet({ wardrobeVersion, meVersion }: Props) {
     const own = items.filter((item) => item.category === info.category);
     const choices: (ClothingItem | null)[] =
       OPTIONAL.includes(info.category) && own.length > 0 ? [null, ...own] : own;
-    // If an item was deleted, the saved position might be past the end now
-    const index = Math.max(0, Math.min(positions[info.category], choices.length - 1));
+    // Not chosen yet, or since deleted: show the first choice
+    const pick = picks[info.category];
+    const found = pick === undefined ? 0 : choices.findIndex((c) => (c?.id ?? null) === pick);
+    const index = Math.max(0, found);
     return { ...info, choices, index, item: choices[index] };
   });
   const worn = rows.flatMap(({ item }) => (item ? [item] : []));
 
-  // Starts from the position actually shown, not the saved one
-  function flip(category: Category, index: number, direction: number, length: number) {
-    // Copy the object and change one key (never mutate state directly)
-    setPositions((prev) => ({
-      ...prev,
-      [category]: step(index, direction, length),
-    }));
+  function flip(category: Category, choices: (ClothingItem | null)[], index: number, direction: number) {
+    onPick(category, choices[step(index, direction, choices.length)]?.id ?? null);
   }
 
   return (
-    <section className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <section id="my-closet" className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="text-lg font-semibold">My closet</h2>
       {error !== null && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
@@ -91,7 +85,7 @@ export default function Closet({ wardrobeVersion, meVersion }: Props) {
           return (
             <div key={category} className="flex items-center gap-3">
               <button
-                onClick={() => flip(category, index, -1, choices.length)}
+                onClick={() => flip(category, choices, index, -1)}
                 disabled={choices.length < 2}
                 aria-label={`Previous ${label.toLowerCase()}`}
                 className="rounded-full px-3 py-2 text-lg hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
@@ -127,7 +121,7 @@ export default function Closet({ wardrobeVersion, meVersion }: Props) {
               </div>
 
               <button
-                onClick={() => flip(category, index, +1, choices.length)}
+                onClick={() => flip(category, choices, index, +1)}
                 disabled={choices.length < 2}
                 aria-label={`Next ${label.toLowerCase()}`}
                 className="rounded-full px-3 py-2 text-lg hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
