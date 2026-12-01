@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CATEGORIES, type Category, type ClothingItem } from "@/data/clothing";
+import { listItems } from "@/lib/closetStore";
 import type { Picks } from "@/components/OutfitApp";
 import TryOn from "@/components/TryOn";
 import ItemPhoto from "@/components/ItemPhoto";
@@ -37,12 +38,8 @@ export default function Closet({ wardrobeVersion, meVersion, picks, onPick }: Pr
   // Same loading pattern as Wardrobe: fetch on first render and after changes
   useEffect(() => {
     let ignore = false;
-    fetch("/api/clothing")
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then((data: ClothingItem[]) => {
+    listItems()
+      .then((data) => {
         if (!ignore) {
           setItems(data);
           setError(null);

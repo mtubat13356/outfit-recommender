@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { CATEGORIES } from "@/data/clothing";
 import { GARMENTS } from "@/data/garments";
-import { savePhoto, shrinkPhoto, UNREADABLE_PHOTO } from "@/lib/photos";
+import { addItem, InvalidItem } from "@/lib/closetStore";
+import { shrinkPhoto, UNREADABLE_PHOTO } from "@/lib/photos";
 
 const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
 
@@ -47,43 +48,29 @@ export default function AddItemForm({ onAdded }: { onAdded: () => void }) {
         }
       }
 
-      const res = await fetch("/api/clothing", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await addItem(
+        {
           name,
           category: garment.category,
           color,
           occasions,
           minTemp: garment.minTemp,
           maxTemp: garment.maxTemp,
-        }),
-      });
-      if (!res.ok) {
-        // Show the server's message, e.g. from validateClothingInput
-        const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "Couldn't add the item.");
-        return;
-      }
-      // The server made the id; the photo is stored under it
-      const item: { id: string } = await res.json();
-      if (photo !== null) {
-        try {
-          await savePhoto(item.id, photo);
-        } catch {
-          setError("The item was added, but its photo couldn't be saved in this browser.");
-        }
-      }
+        },
+        photo
+      );
 
-      // 201 Created: clear the form and tell the parent the wardrobe changed
+      // It worked: clear the form and tell the parent the wardrobe changed
       setName("");
       setColor("");
       setOccasions([]);
       setFile(null);
       setFileKey((k) => k + 1);
       onAdded();
-    } catch {
-      setError("Couldn't reach the server.");
+    } catch (error) {
+      setError(
+        error instanceof InvalidItem ? error.message : "Couldn't save the item in this browser."
+      );
     } finally {
       setSaving(false);
     }

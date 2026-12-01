@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "@/data/clothing";
 import { GARMENTS } from "@/data/garments";
 import { classify, loadClassifier } from "@/lib/classify";
-import { savePhoto, shrinkPhoto } from "@/lib/photos";
+import { addItem } from "@/lib/closetStore";
+import { shrinkPhoto } from "@/lib/photos";
 
 type Draft = {
   key: string;
@@ -97,27 +98,17 @@ export default function BulkUpload({ onAdded }: { onAdded: () => void }) {
       setStatus(`Adding ${added + failed + 1}…`);
       try {
         const color = draft.color.trim() || "grey";
-        const res = await fetch("/api/clothing", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+        await addItem(
+          {
             name: makeName(color, draft.kind),
             category: garment.category,
             color,
             occasions: garment.occasions,
             minTemp: garment.minTemp,
             maxTemp: garment.maxTemp,
-          }),
-        });
-        if (!res.ok) throw new Error();
-        const item: { id: string } = await res.json();
-        try {
-          await savePhoto(item.id, draft.photo);
-        } catch (error) {
-          // Don't leave an item without its photo; undo, so it can be retried
-          await fetch(`/api/clothing/${item.id}`, { method: "DELETE" });
-          throw error;
-        }
+          },
+          draft.photo
+        );
         discard(draft);
         added++;
       } catch {

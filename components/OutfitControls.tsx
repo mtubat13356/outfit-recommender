@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Outfit } from "@/lib/recommendOutfit";
+import { listItems } from "@/lib/closetStore";
+import { recommendOutfit, type Outfit } from "@/lib/recommendOutfit";
 import OutfitCard from "@/components/OutfitCard";
 
 const OCCASIONS = ["casual", "school", "work", "formal", "sport"];
@@ -44,7 +45,7 @@ export default function OutfitControls({
     }
   }
 
-  // The outfit now comes from the server, so it arrives later and lives in state
+  // Reading the closet takes a moment, so the outfit arrives later and lives in state
   const [outfit, setOutfit] = useState<Outfit | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,13 +60,10 @@ export default function OutfitControls({
       setLoading(true);
       setError(null);
       try {
-        const params = new URLSearchParams({ occasion, temperature: String(temperature) });
-        const res = await fetch(`/api/outfits?${params}`);
-        if (!res.ok) throw new Error(`Server replied ${res.status}`);
-        const data: Outfit | null = await res.json();
+        const data = recommendOutfit(await listItems(), occasion, temperature);
         if (!ignore) setOutfit(data);
       } catch {
-        if (!ignore) setError("Couldn't load an outfit. Is the database running?");
+        if (!ignore) setError("Couldn't load your closet.");
       } finally {
         if (!ignore) setLoading(false);
       }

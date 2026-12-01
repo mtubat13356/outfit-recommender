@@ -5,7 +5,8 @@ import { CATEGORIES, type ClothingItem } from "@/data/clothing";
 import AddItemForm from "@/components/AddItemForm";
 import BulkUpload from "@/components/BulkUpload";
 import ItemPhoto from "@/components/ItemPhoto";
-import { deletePhoto, savePhoto, shrinkPhoto, UNREADABLE_PHOTO } from "@/lib/photos";
+import { deleteItem, listItems } from "@/lib/closetStore";
+import { savePhoto, shrinkPhoto, UNREADABLE_PHOTO } from "@/lib/photos";
 
 type Props = {
   wardrobeVersion: number; // goes up whenever the wardrobe changes
@@ -19,19 +20,15 @@ export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
   // Load the list on first render, and again whenever wardrobeVersion changes
   useEffect(() => {
     let ignore = false;
-    fetch("/api/clothing")
-      .then((res) => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then((data: ClothingItem[]) => {
+    listItems()
+      .then((data) => {
         if (!ignore) {
           setItems(data);
           setError(null);
         }
       })
       .catch(() => {
-        if (!ignore) setError("Couldn't load your wardrobe.");
+        if (!ignore) setError("Couldn't load your wardrobe. If you used the old version, open Postgres.app and reload.");
       });
     return () => {
       ignore = true;
@@ -40,13 +37,12 @@ export default function Wardrobe({ wardrobeVersion, onChange }: Props) {
 
   async function removeItem(item: ClothingItem) {
     if (!confirm(`Remove "${item.name}" from your wardrobe?`)) return;
-    const res = await fetch(`/api/clothing/${encodeURIComponent(item.id)}`, { method: "DELETE" });
-    if (!res.ok) {
+    try {
+      await deleteItem(item.id); // takes its photo with it, so nothing is orphaned
+    } catch {
       setError(`Couldn't remove ${item.name}.`);
       return;
     }
-    // Delete the photo too, or it would stay in the browser with no item (an orphan)
-    await deletePhoto(item.id).catch(() => {});
     onChange(); // tell the parent: the wardrobe changed
   }
 

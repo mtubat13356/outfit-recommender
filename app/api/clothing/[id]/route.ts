@@ -1,3 +1,4 @@
+import { localOnly } from "@/lib/localOnly";
 import { prisma } from "@/lib/prisma";
 import { serverError } from "@/lib/serverError";
 
@@ -7,6 +8,9 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const blocked = localOnly();
+  if (blocked !== null) return blocked;
+
   const { id } = await params;
 
   // deleteMany tells us how many rows it removed (0 or 1 here),

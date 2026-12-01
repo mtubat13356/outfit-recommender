@@ -1,10 +1,14 @@
 import type { NextRequest } from "next/server";
+import { localOnly } from "@/lib/localOnly";
 import { prisma } from "@/lib/prisma";
 import { recommendOutfit } from "@/lib/recommendOutfit";
 import { serverError } from "@/lib/serverError";
 
 // GET /api/outfits?occasion=casual&temperature=68 → the best outfit, or null
 export async function GET(request: NextRequest) {
+  const blocked = localOnly();
+  if (blocked !== null) return blocked;
+
   const searchParams = request.nextUrl.searchParams;
   const occasion = searchParams.get("occasion"); // string, or null if missing
   const temperatureText = searchParams.get("temperature");

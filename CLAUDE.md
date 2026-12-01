@@ -159,8 +159,9 @@ wall, whole body in frame, camera at about waist height, even lighting.
 - [x] Phase 4, step 1: README (features, stack, how it works, API table, setup,
   structure) + `.env.example` (`!.env.example` added to .gitignore). The user skipped
   the "What I learned" section for now: still an empty placeholder, to be written by them.
-- [ ] Phase 4, step 2: production database. **Decided (Nov 2026): AWS RDS PostgreSQL
-  (db.t4g.micro) + Amplify Hosting.** New-account Free plan = up to $200 credits for up
+- [x] Phase 4, step 2: production database. **SUPERSEDED Nov 30, 2026: no RDS. The user
+  chose option 1, each visitor's closet in their own browser; Amplify Hosting only.** The user
+  saw 0 RDS databases in us-east-1 and us-east-2 (other regions not checked). Old notes: New-account Free plan = up to $200 credits for up
   to 6 months, then normal billing (~$15+/mo) until deleted. User must set a budget
   alert. Amplify docs list Next ≤15 officially; Next 16 reported working, so test.
   Known Amplify gotcha: SSR env vars exist at build but not runtime unless written
@@ -243,3 +244,11 @@ wall, whole body in frame, camera at about waist height, even lighting.
   Test kit: ~/outfit-recommender-backups/test-kit. Check `df` and swap before browser tests
   (disk fell to 246 MB on Nov 30). `npm run build` still NOT run.
   Never tell the user to clear Chrome "site data": their photos live there.
+- [x] Browser closet: `lib/closetStore.ts` (IndexedDB, keys `item:<id>` beside the photos; add
+  and delete are one transaction with the photo). First load copies the old Postgres closet
+  with the same ids, once; failures never count as an empty closet, and 404 (production)
+  means start empty. `lib/validateClothing.ts` = the user's validation, moved. recommendOutfit
+  runs in the browser. DB routes return 404 in production (`lib/localOnly.ts`); Postgres is
+  now only a local learning API and an old backup, no longer updated by the app.
+  Tested in headless Chrome (19 checks). Next: `npm run build` (needs disk + RAM; not yet
+  run), update README, deploy. No closet export/backup exists yet.
