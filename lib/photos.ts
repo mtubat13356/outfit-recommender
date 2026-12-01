@@ -53,6 +53,7 @@ export async function savePhoto(id: string, photo: Blob): Promise<void> {
 export async function deletePhoto(id: string): Promise<void> {
   await run("readwrite", (store) => {
     store.delete(cutoutKey(id));
+    store.delete(`fit:${id}`); // where it was dragged to on your photo
     return store.delete(id);
   });
 }

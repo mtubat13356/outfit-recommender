@@ -169,8 +169,7 @@ wall, whole body in frame, camera at about waist height, even lighting.
 - Disk space: ~10 GB free (Nov 2026). Free space can vanish to macOS swap when RAM
   is full (hit 11 GB swap); a restart fixes it. Check `sysctl vm.swapusage` if `df` drops.
 - [x] Phase 5, step 1: `components/Closet.tsx` flip screen. User wrote `step()`.
-  Known bug: after a delete, `flip()` uses the unclamped saved position, so the first
-  ◀ click can appear to do nothing. The user was offered the fix as an exercise.
+  (The stale-position bug after a delete was fixed in step E.)
 - [x] Temperatures are Fahrenheit everywhere (DB, seed, weather API, UI; slider 14..104).
   Migration `temperatures_to_fahrenheit` converted existing rows. Older notes above
   that mention -10..40 are from the Celsius version.
@@ -225,3 +224,10 @@ wall, whole body in frame, camera at about waist height, even lighting.
   Known limits: shadows leave a pale rim; a worn top can bring a strip of the pants along;
   a math page still "cuts out". **Next:** step E, place cutouts on the MyPhoto figure.
   Closet seems to contain duplicates from a second upload; don't delete without asking.
+- [x] Phase 5, step E: try-on. `components/TryOn.tsx` (SVG figure in Closet; drag, size, reset),
+  `lib/fit.ts` (pure: measure cutout shape, place on joints; tests in fit.test.ts),
+  `lib/wearable.ts` (cutout + shape; adjustments under `fit:<id>`, in shoulder-widths).
+  Optional rows (sweatshirt, jacket) start at "none" = position 0, reusing the user's step().
+  Draw order shoes, bottom, top, sweatshirt, jacket, then the head again so hoods go behind it.
+  OutfitApp's meVersion tells the closet when the photo changes. Fit tuned on ONE public photo.
+  **Next:** step F "Dress me", after the user writes the layering rule in recommendOutfit.ts.

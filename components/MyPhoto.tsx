@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { cutOut, PhotoProblem } from "@/lib/cutout";
 import { deleteMe, getMe, saveMe, type Me } from "@/lib/me";
 
-export default function MyPhoto() {
+export default function MyPhoto({ onChange }: { onChange: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [showPoints, setShowPoints] = useState(true);
@@ -40,6 +40,7 @@ export default function MyPhoto() {
       try {
         await saveMe(result.me);
         setStatus(result.warning);
+        onChange(); // the closet dresses this photo
       } catch {
         setStatus("This works for now, but your photo couldn't be saved in this browser.");
       }
@@ -64,6 +65,7 @@ export default function MyPhoto() {
       setMe(null);
       setUrl(null);
       setStatus(null);
+      onChange();
     } catch {
       setStatus("Couldn't delete your photo. Try again.");
     }

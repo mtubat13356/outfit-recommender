@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CATEGORIES, type Category, type ClothingItem } from "@/data/clothing";
+import TryOn from "@/components/TryOn";
 import ItemPhoto from "@/components/ItemPhoto";
 
 // Returns the position of the item to show after an arrow click.
@@ -18,7 +19,12 @@ function step(index: number, direction: number, length: number): number {
   return next;
 }
 
-export default function Closet({ wardrobeVersion }: { wardrobeVersion: number }) {
+// You can go without these, so their rows start at position 0 = "none"
+const OPTIONAL: Category[] = ["sweatshirt", "jacket"];
+
+type Props = { wardrobeVersion: number; meVersion: number };
+
+export default function Closet({ wardrobeVersion, meVersion }: Props) {
   const [items, setItems] = useState<ClothingItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,11 +59,23 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
     };
   }, [wardrobeVersion]);
 
-  function flip(category: Category, direction: number, length: number) {
+  // Each row's choices, and which one is showing
+  const rows = CATEGORIES.map((info) => {
+    const own = items.filter((item) => item.category === info.category);
+    const choices: (ClothingItem | null)[] =
+      OPTIONAL.includes(info.category) && own.length > 0 ? [null, ...own] : own;
+    // If an item was deleted, the saved position might be past the end now
+    const index = Math.max(0, Math.min(positions[info.category], choices.length - 1));
+    return { ...info, choices, index, item: choices[index] };
+  });
+  const worn = rows.flatMap(({ item }) => (item ? [item] : []));
+
+  // Starts from the position actually shown, not the saved one
+  function flip(category: Category, index: number, direction: number, length: number) {
     // Copy the object and change one key (never mutate state directly)
     setPositions((prev) => ({
       ...prev,
-      [category]: step(prev[category], direction, length),
+      [category]: step(index, direction, length),
     }));
   }
 
@@ -66,18 +84,15 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
       <h2 className="text-lg font-semibold">My closet</h2>
       {error !== null && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
-      <div className="mt-4 space-y-3">
-        {CATEGORIES.map(({ category, emoji, label }) => {
-          const row = items.filter((item) => item.category === category);
-          // If an item was deleted, the saved position might be past the end now
-          const index = Math.min(positions[category], row.length - 1);
-          const item = row[index];
+      <TryOn worn={worn} wardrobeVersion={wardrobeVersion} meVersion={meVersion} />
 
+      <div className="mt-4 space-y-3">
+        {rows.map(({ category, emoji, label, choices, index, item }) => {
           return (
             <div key={category} className="flex items-center gap-3">
               <button
-                onClick={() => flip(category, -1, row.length)}
-                disabled={row.length < 2}
+                onClick={() => flip(category, index, -1, choices.length)}
+                disabled={choices.length < 2}
                 aria-label={`Previous ${label.toLowerCase()}`}
                 className="rounded-full px-3 py-2 text-lg hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
               >
@@ -85,7 +100,11 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
               </button>
 
               <div className="flex flex-1 items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
-                {item === undefined ? (
+                {item === null ? (
+                  <span className="text-sm text-zinc-500">
+                    {emoji} No {label.toLowerCase()} · 1 / {choices.length}
+                  </span>
+                ) : item === undefined ? (
                   <span className="text-sm text-zinc-500">
                     {emoji} No {label.toLowerCase()} in your closet
                   </span>
@@ -100,7 +119,7 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
                     <span className="flex-1">
                       <span className="block font-medium">{item.name}</span>
                       <span className="text-xs text-zinc-500">
-                        {emoji} {label} · {index + 1} / {row.length}
+                        {emoji} {label} · {index + 1} / {choices.length}
                       </span>
                     </span>
                   </>
@@ -108,8 +127,8 @@ export default function Closet({ wardrobeVersion }: { wardrobeVersion: number })
               </div>
 
               <button
-                onClick={() => flip(category, +1, row.length)}
-                disabled={row.length < 2}
+                onClick={() => flip(category, index, +1, choices.length)}
+                disabled={choices.length < 2}
                 aria-label={`Next ${label.toLowerCase()}`}
                 className="rounded-full px-3 py-2 text-lg hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
               >
